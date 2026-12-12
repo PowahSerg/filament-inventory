@@ -438,6 +438,7 @@
     els.spoolBed.value = spool?.bedTemp || "";
     els.spoolLocation.value = spool?.location || "";
     els.spoolNotes.value = spool?.notes || "";
+    state.activeSpoolmanId = spool?.spoolmanId || null;
     state.presetSearch = "";
     els.presetSearch.value = "";
     renderPresets();
@@ -470,7 +471,7 @@
 
   async function loadPresets() {
     try {
-      const res = await fetch("./presets.json?v=6");
+      const res = await fetch("./presets.json?v=7");
       if (!res.ok) return;
       const data = await res.json();
       state.presets = Array.isArray(data.presets) ? data.presets : [];
@@ -527,6 +528,7 @@
     }
     els.spoolNozzle.value = preset.nozzleTemp || "";
     els.spoolBed.value = preset.bedTemp || "";
+    state.activeSpoolmanId = preset.spoolmanId || null;
     showToast(`Applied ${preset.brand} ${preset.colorName}`);
   }
 
@@ -735,6 +737,7 @@
       remainingGrams: Math.max(0, Number(els.spoolRemaining.value) || 0),
       spoolType: els.spoolType.value,
       emptySpoolGrams: emptyRaw === "" ? null : Math.max(0, Number(emptyRaw) || 0),
+      spoolmanId: state.activeSpoolmanId || undefined,
       nozzleTemp: els.spoolNozzle.value.trim(),
       bedTemp: els.spoolBed.value.trim(),
       location: els.spoolLocation.value.trim(),
