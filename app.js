@@ -60,10 +60,21 @@
     presetSwatches: document.getElementById("presetSwatches"),
     spoolRemaining: document.getElementById("spoolRemaining"),
     spoolTotal: document.getElementById("spoolTotal"),
+    spoolEmptyWeight: document.getElementById("spoolEmptyWeight"),
+    spoolGrossWeight: document.getElementById("spoolGrossWeight"),
     spoolNozzle: document.getElementById("spoolNozzle"),
     spoolBed: document.getElementById("spoolBed"),
     spoolLocation: document.getElementById("spoolLocation"),
     spoolNotes: document.getElementById("spoolNotes"),
+    weighModal: document.getElementById("weighModal"),
+    closeWeighModal: document.getElementById("closeWeighModal"),
+    cancelWeighBtn: document.getElementById("cancelWeighBtn"),
+    weighForm: document.getElementById("weighForm"),
+    weighSpoolId: document.getElementById("weighSpoolId"),
+    weighSpoolLabel: document.getElementById("weighSpoolLabel"),
+    weighGrossInput: document.getElementById("weighGrossInput"),
+    weighEmptyInput: document.getElementById("weighEmptyInput"),
+    weighPreview: document.getElementById("weighPreview"),
     syncModal: document.getElementById("syncModal"),
     closeSyncModal: document.getElementById("closeSyncModal"),
     syncForm: document.getElementById("syncForm"),
@@ -344,6 +355,7 @@
           <div class="badge-row">
             ${s.location ? `<span class="badge">${escapeHtml(s.location)}</span>` : ""}
             ${tempText ? `<span class="badge">${escapeHtml(tempText)}</span>` : ""}
+            ${s.emptySpoolGrams ? `<span class="badge">Spool ${Number(s.emptySpoolGrams)}g</span>` : ""}
           </div>
 
           <div>
@@ -362,6 +374,7 @@
             <div class="manage-actions">
               <button type="button" class="btn btn-sm" data-action="sub" data-grams="10" data-id="${escapeHtml(s.id)}">-10g</button>
               <button type="button" class="btn btn-sm" data-action="sub" data-grams="50" data-id="${escapeHtml(s.id)}">-50g</button>
+              <button type="button" class="btn btn-sm" data-action="weigh" data-id="${escapeHtml(s.id)}">Weigh</button>
               <button type="button" class="btn btn-sm" data-action="edit" data-id="${escapeHtml(s.id)}">Edit</button>
               <button type="button" class="btn btn-sm btn-danger" data-action="delete" data-id="${escapeHtml(s.id)}">Delete</button>
             </div>
@@ -369,6 +382,13 @@
         </article>
       `;
     }).join("");
+  }
+
+  function defaultEmptySpoolForBrand(brand) {
+    const b = (brand || "").toLowerCase();
+    if (b.includes("bambu")) return 250;
+    if (b.includes("siddament")) return 160;
+    return 200;
   }
 
   function openSpoolModal(spool = null) {
@@ -383,6 +403,8 @@
     els.spoolColorHex.value = hex;
     els.spoolRemaining.value = spool ? spool.remainingGrams : 1000;
     els.spoolTotal.value = spool ? spool.totalGrams : 1000;
+    els.spoolEmptyWeight.value = spool?.emptySpoolGrams ?? "";
+    els.spoolGrossWeight.value = "";
     els.spoolNozzle.value = spool?.nozzleTemp || "";
     els.spoolBed.value = spool?.bedTemp || "";
     els.spoolLocation.value = spool?.location || "";
@@ -393,9 +415,31 @@
     els.spoolModal.classList.remove("hidden");
   }
 
+  function openWeighModal(spool) {
+    els.weighSpoolId.value = spool.id;
+    els.weighSpoolLabel.textContent = `${spool.brand} ${spool.colorName} (${spool.material})`;
+    const empty = spool.emptySpoolGrams ?? defaultEmptySpoolForBrand(spool.brand);
+    els.weighEmptyInput.value = empty;
+    const rem = Number(spool.remainingGrams) || 0;
+    els.weighGrossInput.value = rem > 0 ? rem + empty : "";
+    updateWeighPreview();
+    els.weighModal.classList.remove("hidden");
+  }
+
+  function closeWeighModal() {
+    els.weighModal.classList.add("hidden");
+  }
+
+  function updateWeighPreview() {
+    const gross = Number(els.weighGrossInput.value) || 0;
+    const empty = Number(els.weighEmptyInput.value) || 0;
+    const rem = Math.max(0, gross - empty);
+    els.weighPreview.textContent = `${rem}g`;
+  }
+
   async function loadPresets() {
     try {
-      const res = await fetch("./presets.json?v=4");
+      const res = await fetch("./presets.json?v=5");
       if (!res.ok) return;
       const data = await res.json();
       state.presets = Array.isArray(data.presets) ? data.presets : [];
@@ -427,7 +471,7 @@
         <span class="preset-swatch" style="background:${escapeHtml(p.colorHex)}"></span>
         <span class="preset-item-text">
           <span class="preset-item-name">${escapeHtml(p.colorName)}</span>
-          <span class="preset-item-meta">${escapeHtml(p.brand)} • ${escapeHtml(p.material)} • ${p.totalGrams}g</span>
+          <span class="preset-item-meta">${escapeHtml(p.brand)} • ${escapeHtml(p.material)} • ${p.totalGrams}g${p.emptySpoolGrams ? ` (spool ${p.emptySpoolGrams}g)` : ""}</span>
         </span>
       </button>
     `).join("");
@@ -441,7 +485,14 @@
     els.spoolColorPicker.value = preset.colorHex;
     els.spoolColorHex.value = preset.colorHex;
     els.spoolTotal.value = preset.totalGrams || 1000;
-    els.spoolRemaining.value = preset.totalGrams || 1000;
+    els.spoolEmptyWeight.value = preset.emptySpoolGrams || "";
+    if (els.spoolGrossWeight.value !== "") {
+      const gross = Number(els.spoolGrossWeight.value) || 0;
+      const empty = Number(els.spoolEmptyWeight.value) || 0;
+      els.spoolRemaining.value = Math.max(0, gross - empty);
+    } else {
+      els.spoolRemaining.value = preset.totalGrams || 1000;
+    }
     els.spoolNozzle.value = preset.nozzleTemp || "";
     els.spoolBed.value = preset.bedTemp || "";
     showToast(`Applied ${preset.brand} ${preset.colorName}`);
@@ -542,6 +593,8 @@
       const delta = Number(grams) || 0;
       state.spools[idx].remainingGrams = Math.max(0, (Number(state.spools[idx].remainingGrams) || 0) - delta);
       await persistInventory(`Deduct ${delta}g from ${state.spools[idx].colorName}`);
+    } else if (action === "weigh") {
+      openWeighModal(state.spools[idx]);
     } else if (action === "edit") {
       openSpoolModal(state.spools[idx]);
     } else if (action === "delete") {
@@ -550,6 +603,33 @@
       state.spools.splice(idx, 1);
       await persistInventory(`Remove ${name} spool`);
     }
+  });
+
+  function syncGrossToRemaining() {
+    if (els.spoolGrossWeight.value === "") return;
+    const gross = Number(els.spoolGrossWeight.value) || 0;
+    const empty = Number(els.spoolEmptyWeight.value) || 0;
+    els.spoolRemaining.value = Math.max(0, gross - empty);
+  }
+  els.spoolGrossWeight.addEventListener("input", syncGrossToRemaining);
+  els.spoolEmptyWeight.addEventListener("input", syncGrossToRemaining);
+
+  els.closeWeighModal.addEventListener("click", closeWeighModal);
+  els.cancelWeighBtn.addEventListener("click", closeWeighModal);
+  els.weighGrossInput.addEventListener("input", updateWeighPreview);
+  els.weighEmptyInput.addEventListener("input", updateWeighPreview);
+  els.weighForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const id = els.weighSpoolId.value;
+    const idx = state.spools.findIndex((s) => s.id === id);
+    if (idx === -1) return;
+    const gross = Number(els.weighGrossInput.value) || 0;
+    const empty = Math.max(0, Number(els.weighEmptyInput.value) || 0);
+    const rem = Math.max(0, gross - empty);
+    state.spools[idx].emptySpoolGrams = empty;
+    state.spools[idx].remainingGrams = rem;
+    closeWeighModal();
+    await persistInventory(`Weigh ${state.spools[idx].colorName}: ${rem}g left`);
   });
 
   els.addSpoolBtn.addEventListener("click", () => openSpoolModal());
@@ -568,6 +648,7 @@
   els.spoolForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     const id = els.spoolId.value || `sp-${Date.now().toString(36)}`;
+    const emptyRaw = els.spoolEmptyWeight.value.trim();
     const spool = {
       id,
       brand: els.spoolBrand.value.trim(),
@@ -577,6 +658,7 @@
       finish: els.spoolFinish.value,
       totalGrams: Math.max(1, Number(els.spoolTotal.value) || 1000),
       remainingGrams: Math.max(0, Number(els.spoolRemaining.value) || 0),
+      emptySpoolGrams: emptyRaw === "" ? null : Math.max(0, Number(emptyRaw) || 0),
       nozzleTemp: els.spoolNozzle.value.trim(),
       bedTemp: els.spoolBed.value.trim(),
       location: els.spoolLocation.value.trim(),
