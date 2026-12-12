@@ -396,9 +396,14 @@
 
   function spoolWeightForType(type, brand) {
     switch (type) {
+      case "siddament_plastic_160": return 160;
+      case "siddament_plastic_200": return 200;
+      case "siddament_cardboard": return 125;
+      case "siddament_plastic_240": return 240;
+      case "siddament_400": return 400;
+      case "bambu": return 250;
       case "plastic": return defaultEmptySpoolForBrand(brand);
       case "cardboard": return 150;
-      case "bambu": return 250;
       case "refill_core": return 35;
       case "refill": return 0;
       default: return null;
@@ -411,11 +416,18 @@
     const b = (spoolOrPreset?.brand || "").toLowerCase();
     if (w === 0) return "refill";
     if (w === 35) return "refill_core";
+    if (w === 125) return "siddament_cardboard";
     if (w === 150) return "cardboard";
+    if (w === 160) return "siddament_plastic_160";
+    if (w === 200 && b.includes("siddament")) return "siddament_plastic_200";
+    if (w === 240 && b.includes("siddament")) return "siddament_plastic_240";
+    if (w === 400 && b.includes("siddament")) return "siddament_400";
     if (w === 250 && b.includes("bambu")) return "bambu";
     if (w != null && w === defaultEmptySpoolForBrand(spoolOrPreset?.brand)) return "plastic";
     if (w != null && w !== "") return "custom";
-    return b.includes("bambu") ? "bambu" : "plastic";
+    if (b.includes("bambu")) return "bambu";
+    if (b.includes("siddament")) return "siddament_plastic_160";
+    return "plastic";
   }
 
   function openSpoolModal(spool = null) {
@@ -430,7 +442,7 @@
     els.spoolColorHex.value = hex;
     els.spoolRemaining.value = spool ? spool.remainingGrams : 1000;
     els.spoolTotal.value = spool ? spool.totalGrams : 1000;
-    const type = spool ? inferSpoolType(spool) : "plastic";
+    const type = spool ? inferSpoolType(spool) : "siddament_plastic_160";
     els.spoolType.value = type;
     els.spoolEmptyWeight.value = spool?.emptySpoolGrams ?? spoolWeightForType(type, spool?.brand) ?? "";
     els.spoolGrossWeight.value = "";
@@ -471,7 +483,7 @@
 
   async function loadPresets() {
     try {
-      const res = await fetch("./presets.json?v=7");
+      const res = await fetch("./presets.json?v=8");
       if (!res.ok) return;
       const data = await res.json();
       state.presets = Array.isArray(data.presets) ? data.presets : [];

@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=7" />
+  <link rel="stylesheet" href="./styles.css?v=8" />
 </head>
 <body>
   <div class="app-shell">
@@ -190,9 +190,14 @@
           <div class="field">
             <label for="spoolType">Spool Type</label>
             <select id="spoolType">
-              <option value="plastic">Plastic</option>
-              <option value="cardboard">Cardboard (150g)</option>
+              <option value="siddament_plastic_160">Siddament Plastic V1 (160g)</option>
+              <option value="siddament_plastic_200">Siddament Plastic V2 (200g)</option>
+              <option value="siddament_cardboard">Siddament Cardboard (125g)</option>
+              <option value="siddament_plastic_240">Siddament Heavy Plastic (240g)</option>
+              <option value="siddament_400">Siddament Reusable / Heavy (400g)</option>
               <option value="bambu">Bambu Reusable (250g)</option>
+              <option value="plastic">Generic Plastic (200g)</option>
+              <option value="cardboard">Generic Cardboard (150g)</option>
               <option value="refill_core">Refill w/ Core (35g)</option>
               <option value="refill">Refill / No Spool (0g)</option>
               <option value="custom">Custom</option>
@@ -251,9 +256,14 @@
         <div class="field">
           <label for="weighSpoolType">Spool Type</label>
           <select id="weighSpoolType">
-            <option value="plastic">Plastic</option>
-            <option value="cardboard">Cardboard (150g)</option>
+            <option value="siddament_plastic_160">Siddament Plastic V1 (160g)</option>
+            <option value="siddament_plastic_200">Siddament Plastic V2 (200g)</option>
+            <option value="siddament_cardboard">Siddament Cardboard (125g)</option>
+            <option value="siddament_plastic_240">Siddament Heavy Plastic (240g)</option>
+            <option value="siddament_400">Siddament Reusable / Heavy (400g)</option>
             <option value="bambu">Bambu Reusable (250g)</option>
+            <option value="plastic">Generic Plastic (200g)</option>
+            <option value="cardboard">Generic Cardboard (150g)</option>
             <option value="refill_core">Refill w/ Core (35g)</option>
             <option value="refill">Refill / No Spool (0g)</option>
             <option value="custom">Custom</option>
@@ -320,6 +330,6 @@
 
   <div class="toast hidden" id="toast"></div>
 
-  <script src="./app.js?v=7"></script>
+  <script src="./app.js?v=8"></script>
 </body>
 </html>
