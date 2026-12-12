@@ -1,21 +1,7 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-12T23:09:52.285Z",
+  "updatedAt": "2026-12-12T23:09:54.984Z",
   "spools": [
-    {
-      "id": "sp-003",
-      "brand": "Bambu Lab",
-      "material": "PLA",
-      "colorName": "Ivory White",
-      "colorHex": "#f1eee6",
-      "finish": "Matte",
-      "totalGrams": 1000,
-      "remainingGrams": 950,
-      "nozzleTemp": "215°C",
-      "bedTemp": "60°C",
-      "location": "Shelf A",
-      "notes": "Prototyping & organizers"
-    },
     {
       "id": "sp-004",
       "brand": "Prusament",
