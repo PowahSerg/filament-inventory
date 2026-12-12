@@ -10,6 +10,9 @@
 
   const state = {
     spools: [],
+    presets: [],
+    presetBrand: "All",
+    presetSearch: "",
     updatedAt: null,
     manageMode: false,
     search: "",
@@ -44,6 +47,10 @@
     cancelSpoolBtn: document.getElementById("cancelSpoolBtn"),
     spoolForm: document.getElementById("spoolForm"),
     spoolId: document.getElementById("spoolId"),
+    presetBox: document.getElementById("presetBox"),
+    presetBrandPills: document.getElementById("presetBrandPills"),
+    presetSearch: document.getElementById("presetSearch"),
+    presetResults: document.getElementById("presetResults"),
     spoolBrand: document.getElementById("spoolBrand"),
     spoolMaterial: document.getElementById("spoolMaterial"),
     spoolColorName: document.getElementById("spoolColorName"),
@@ -380,7 +387,64 @@
     els.spoolBed.value = spool?.bedTemp || "";
     els.spoolLocation.value = spool?.location || "";
     els.spoolNotes.value = spool?.notes || "";
+    state.presetSearch = "";
+    els.presetSearch.value = "";
+    renderPresets();
     els.spoolModal.classList.remove("hidden");
+  }
+
+  async function loadPresets() {
+    try {
+      const res = await fetch("./presets.json");
+      if (!res.ok) return;
+      const data = await res.json();
+      state.presets = Array.isArray(data.presets) ? data.presets : [];
+      renderPresets();
+    } catch (err) {
+      console.warn("Could not load presets.json", err);
+    }
+  }
+
+  function renderPresets() {
+    if (!els.presetResults) return;
+    const pills = els.presetBrandPills.querySelectorAll("[data-preset-brand]");
+    pills.forEach((p) => p.classList.toggle("active", p.dataset.presetBrand === state.presetBrand));
+
+    const q = state.presetSearch.trim().toLowerCase();
+    const matches = state.presets.filter((p) => {
+      if (state.presetBrand !== "All" && p.brand !== state.presetBrand) return false;
+      if (!q) return true;
+      return `${p.brand} ${p.material} ${p.colorName} ${p.finish}`.toLowerCase().includes(q);
+    }).slice(0, 30);
+
+    if (matches.length === 0) {
+      els.presetResults.innerHTML = `<div class="preset-empty">No matching presets</div>`;
+      return;
+    }
+
+    els.presetResults.innerHTML = matches.map((p, idx) => `
+      <button type="button" class="preset-item" data-preset-idx="${idx}" data-preset-key="${escapeHtml(`${p.brand}|${p.material}|${p.colorName}|${p.totalGrams}`)}">
+        <span class="preset-swatch" style="background:${escapeHtml(p.colorHex)}"></span>
+        <span class="preset-item-text">
+          <span class="preset-item-name">${escapeHtml(p.colorName)}</span>
+          <span class="preset-item-meta">${escapeHtml(p.brand)} • ${escapeHtml(p.material)} • ${p.totalGrams}g</span>
+        </span>
+      </button>
+    `).join("");
+  }
+
+  function applyPreset(preset) {
+    els.spoolBrand.value = preset.brand;
+    els.spoolMaterial.value = preset.material;
+    els.spoolColorName.value = preset.colorName;
+    els.spoolFinish.value = preset.finish || "Standard";
+    els.spoolColorPicker.value = preset.colorHex;
+    els.spoolColorHex.value = preset.colorHex;
+    els.spoolTotal.value = preset.totalGrams || 1000;
+    els.spoolRemaining.value = preset.totalGrams || 1000;
+    els.spoolNozzle.value = preset.nozzleTemp || "";
+    els.spoolBed.value = preset.bedTemp || "";
+    showToast(`Applied ${preset.brand} ${preset.colorName}`);
   }
 
   function closeSpoolModal() {
@@ -566,6 +630,27 @@
     URL.revokeObjectURL(a.href);
   });
 
+  els.presetBrandPills.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-preset-brand]");
+    if (!btn) return;
+    state.presetBrand = btn.dataset.presetBrand;
+    renderPresets();
+  });
+
+  els.presetSearch.addEventListener("input", (e) => {
+    state.presetSearch = e.target.value;
+    renderPresets();
+  });
+
+  els.presetResults.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-preset-key]");
+    if (!btn) return;
+    const key = btn.dataset.presetKey;
+    const preset = state.presets.find((p) => `${p.brand}|${p.material}|${p.colorName}|${p.totalGrams}` === key);
+    if (preset) applyPreset(preset);
+  });
+
   initPresetSwatches();
+  loadPresets();
   loadInventory();
 })();

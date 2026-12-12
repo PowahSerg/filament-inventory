@@ -85,13 +85,34 @@
       </div>
       <form id="spoolForm" class="form-grid">
         <input type="hidden" id="spoolId" />
+
+        <div class="preset-box" id="presetBox">
+          <div class="preset-box-head">
+            <span class="preset-box-title">Spoolman Presets</span>
+            <div class="preset-brand-pills" id="presetBrandPills">
+              <button type="button" class="chip active" data-preset-brand="All">All</button>
+              <button type="button" class="chip" data-preset-brand="Siddament">Siddament</button>
+              <button type="button" class="chip" data-preset-brand="Bambu Lab">Bambu Lab</button>
+            </div>
+          </div>
+          <input
+            type="search"
+            id="presetSearch"
+            class="preset-search"
+            placeholder="Search presets (e.g. Jade White, PETG, Matte)..."
+            autocomplete="off"
+          />
+          <div class="preset-results" id="presetResults"></div>
+        </div>
+
         <div class="form-grid form-grid-2">
           <div class="field">
             <label for="spoolBrand">Brand</label>
-            <input type="text" id="spoolBrand" list="brandPresets" placeholder="Polymaker" required />
+            <input type="text" id="spoolBrand" list="brandPresets" placeholder="Siddament" required />
             <datalist id="brandPresets">
-              <option value="Polymaker"></option>
+              <option value="Siddament"></option>
               <option value="Bambu Lab"></option>
+              <option value="Polymaker"></option>
               <option value="eSUN"></option>
               <option value="Prusament"></option>
               <option value="Overture"></option>
@@ -102,17 +123,22 @@
           </div>
           <div class="field">
             <label for="spoolMaterial">Material</label>
-            <select id="spoolMaterial" required>
-              <option value="PLA">PLA</option>
-              <option value="PETG">PETG</option>
-              <option value="ABS">ABS</option>
-              <option value="ABS+">ABS+</option>
-              <option value="ASA">ASA</option>
-              <option value="TPU">TPU</option>
-              <option value="PA">PA / Nylon</option>
-              <option value="PC">PC</option>
-              <option value="Other">Other</option>
-            </select>
+            <input type="text" id="spoolMaterial" list="materialPresets" placeholder="PLA" required />
+            <datalist id="materialPresets">
+              <option value="PLA"></option>
+              <option value="PLA+"></option>
+              <option value="PLA-CF"></option>
+              <option value="PETG"></option>
+              <option value="PETG-CF"></option>
+              <option value="ABS"></option>
+              <option value="ABS+"></option>
+              <option value="ASA"></option>
+              <option value="TPU"></option>
+              <option value="PA"></option>
+              <option value="PA6-CF"></option>
+              <option value="PC"></option>
+              <option value="PVA"></option>
+            </datalist>
           </div>
         </div>
 
