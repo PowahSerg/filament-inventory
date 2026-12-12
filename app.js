@@ -59,7 +59,9 @@
     spoolColorHex: document.getElementById("spoolColorHex"),
     presetSwatches: document.getElementById("presetSwatches"),
     spoolRemaining: document.getElementById("spoolRemaining"),
+    partialChips: document.getElementById("partialChips"),
     spoolTotal: document.getElementById("spoolTotal"),
+    spoolType: document.getElementById("spoolType"),
     spoolEmptyWeight: document.getElementById("spoolEmptyWeight"),
     spoolGrossWeight: document.getElementById("spoolGrossWeight"),
     spoolNozzle: document.getElementById("spoolNozzle"),
@@ -72,6 +74,7 @@
     weighForm: document.getElementById("weighForm"),
     weighSpoolId: document.getElementById("weighSpoolId"),
     weighSpoolLabel: document.getElementById("weighSpoolLabel"),
+    weighSpoolType: document.getElementById("weighSpoolType"),
     weighGrossInput: document.getElementById("weighGrossInput"),
     weighEmptyInput: document.getElementById("weighEmptyInput"),
     weighPreview: document.getElementById("weighPreview"),
@@ -391,6 +394,30 @@
     return 200;
   }
 
+  function spoolWeightForType(type, brand) {
+    switch (type) {
+      case "plastic": return defaultEmptySpoolForBrand(brand);
+      case "cardboard": return 150;
+      case "bambu": return 250;
+      case "refill_core": return 35;
+      case "refill": return 0;
+      default: return null;
+    }
+  }
+
+  function inferSpoolType(spoolOrPreset) {
+    if (spoolOrPreset?.spoolType) return spoolOrPreset.spoolType;
+    const w = spoolOrPreset?.emptySpoolGrams;
+    const b = (spoolOrPreset?.brand || "").toLowerCase();
+    if (w === 0) return "refill";
+    if (w === 35) return "refill_core";
+    if (w === 150) return "cardboard";
+    if (w === 250 && b.includes("bambu")) return "bambu";
+    if (w != null && w === defaultEmptySpoolForBrand(spoolOrPreset?.brand)) return "plastic";
+    if (w != null && w !== "") return "custom";
+    return b.includes("bambu") ? "bambu" : "plastic";
+  }
+
   function openSpoolModal(spool = null) {
     els.spoolModalTitle.textContent = spool ? "Edit Spool" : "Add Spool";
     els.spoolId.value = spool?.id || "";
@@ -403,7 +430,9 @@
     els.spoolColorHex.value = hex;
     els.spoolRemaining.value = spool ? spool.remainingGrams : 1000;
     els.spoolTotal.value = spool ? spool.totalGrams : 1000;
-    els.spoolEmptyWeight.value = spool?.emptySpoolGrams ?? "";
+    const type = spool ? inferSpoolType(spool) : "plastic";
+    els.spoolType.value = type;
+    els.spoolEmptyWeight.value = spool?.emptySpoolGrams ?? spoolWeightForType(type, spool?.brand) ?? "";
     els.spoolGrossWeight.value = "";
     els.spoolNozzle.value = spool?.nozzleTemp || "";
     els.spoolBed.value = spool?.bedTemp || "";
@@ -418,7 +447,9 @@
   function openWeighModal(spool) {
     els.weighSpoolId.value = spool.id;
     els.weighSpoolLabel.textContent = `${spool.brand} ${spool.colorName} (${spool.material})`;
-    const empty = spool.emptySpoolGrams ?? defaultEmptySpoolForBrand(spool.brand);
+    const type = inferSpoolType(spool);
+    els.weighSpoolType.value = type;
+    const empty = spool.emptySpoolGrams ?? spoolWeightForType(type, spool.brand) ?? 200;
     els.weighEmptyInput.value = empty;
     const rem = Number(spool.remainingGrams) || 0;
     els.weighGrossInput.value = rem > 0 ? rem + empty : "";
@@ -439,7 +470,7 @@
 
   async function loadPresets() {
     try {
-      const res = await fetch("./presets.json?v=5");
+      const res = await fetch("./presets.json?v=6");
       if (!res.ok) return;
       const data = await res.json();
       state.presets = Array.isArray(data.presets) ? data.presets : [];
@@ -485,7 +516,8 @@
     els.spoolColorPicker.value = preset.colorHex;
     els.spoolColorHex.value = preset.colorHex;
     els.spoolTotal.value = preset.totalGrams || 1000;
-    els.spoolEmptyWeight.value = preset.emptySpoolGrams || "";
+    els.spoolType.value = inferSpoolType(preset);
+    els.spoolEmptyWeight.value = preset.emptySpoolGrams ?? "";
     if (els.spoolGrossWeight.value !== "") {
       const gross = Number(els.spoolGrossWeight.value) || 0;
       const empty = Number(els.spoolEmptyWeight.value) || 0;
@@ -612,12 +644,54 @@
     els.spoolRemaining.value = Math.max(0, gross - empty);
   }
   els.spoolGrossWeight.addEventListener("input", syncGrossToRemaining);
-  els.spoolEmptyWeight.addEventListener("input", syncGrossToRemaining);
+  els.spoolEmptyWeight.addEventListener("input", () => {
+    const val = els.spoolEmptyWeight.value.trim();
+    const expected = spoolWeightForType(els.spoolType.value, els.spoolBrand.value);
+    if (val !== "" && expected !== null && Number(val) !== expected) {
+      els.spoolType.value = "custom";
+    }
+    syncGrossToRemaining();
+  });
+
+  els.spoolType.addEventListener("change", () => {
+    const w = spoolWeightForType(els.spoolType.value, els.spoolBrand.value);
+    if (w !== null) {
+      els.spoolEmptyWeight.value = w;
+      syncGrossToRemaining();
+    }
+  });
+
+  els.partialChips.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-pct]");
+    if (!btn) return;
+    const pct = Number(btn.dataset.pct) || 0;
+    const total = Math.max(1, Number(els.spoolTotal.value) || 1000);
+    els.spoolGrossWeight.value = "";
+    els.spoolRemaining.value = Math.round((total * pct) / 100);
+  });
 
   els.closeWeighModal.addEventListener("click", closeWeighModal);
   els.cancelWeighBtn.addEventListener("click", closeWeighModal);
   els.weighGrossInput.addEventListener("input", updateWeighPreview);
-  els.weighEmptyInput.addEventListener("input", updateWeighPreview);
+  els.weighEmptyInput.addEventListener("input", () => {
+    const val = els.weighEmptyInput.value.trim();
+    const id = els.weighSpoolId.value;
+    const sp = state.spools.find((s) => s.id === id);
+    const expected = spoolWeightForType(els.weighSpoolType.value, sp?.brand);
+    if (val !== "" && expected !== null && Number(val) !== expected) {
+      els.weighSpoolType.value = "custom";
+    }
+    updateWeighPreview();
+  });
+  els.weighSpoolType.addEventListener("change", () => {
+    const id = els.weighSpoolId.value;
+    const sp = state.spools.find((s) => s.id === id);
+    const w = spoolWeightForType(els.weighSpoolType.value, sp?.brand);
+    if (w !== null) {
+      els.weighEmptyInput.value = w;
+      updateWeighPreview();
+    }
+  });
   els.weighForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     const id = els.weighSpoolId.value;
@@ -626,6 +700,7 @@
     const gross = Number(els.weighGrossInput.value) || 0;
     const empty = Math.max(0, Number(els.weighEmptyInput.value) || 0);
     const rem = Math.max(0, gross - empty);
+    state.spools[idx].spoolType = els.weighSpoolType.value;
     state.spools[idx].emptySpoolGrams = empty;
     state.spools[idx].remainingGrams = rem;
     closeWeighModal();
@@ -658,6 +733,7 @@
       finish: els.spoolFinish.value,
       totalGrams: Math.max(1, Number(els.spoolTotal.value) || 1000),
       remainingGrams: Math.max(0, Number(els.spoolRemaining.value) || 0),
+      spoolType: els.spoolType.value,
       emptySpoolGrams: emptyRaw === "" ? null : Math.max(0, Number(emptyRaw) || 0),
       nozzleTemp: els.spoolNozzle.value.trim(),
       bedTemp: els.spoolBed.value.trim(),

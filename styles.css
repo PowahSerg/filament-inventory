@@ -766,3 +766,17 @@ button {
   color: var(--ink-muted);
   padding: 6px 2px;
 }
+
+.partial-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.partial-chips .chip {
+  min-height: 32px;
+  padding: 0 10px;
+  font-size: 0.76rem;
+  touch-action: manipulation;
+}

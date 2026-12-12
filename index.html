@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=5" />
+  <link rel="stylesheet" href="./styles.css?v=6" />
 </head>
 <body>
   <div class="app-shell">
@@ -173,6 +173,12 @@
           <div class="field">
             <label for="spoolRemaining">Remaining (g)</label>
             <input type="number" id="spoolRemaining" min="0" max="10000" step="1" value="1000" required />
+            <div class="partial-chips" id="partialChips">
+              <button type="button" class="chip" data-pct="100">Full</button>
+              <button type="button" class="chip" data-pct="75">75%</button>
+              <button type="button" class="chip" data-pct="50">50%</button>
+              <button type="button" class="chip" data-pct="25">25%</button>
+            </div>
           </div>
           <div class="field">
             <label for="spoolTotal">Spool Size (g)</label>
@@ -182,13 +188,25 @@
 
         <div class="form-grid form-grid-2">
           <div class="field">
+            <label for="spoolType">Spool Type</label>
+            <select id="spoolType">
+              <option value="plastic">Plastic</option>
+              <option value="cardboard">Cardboard (150g)</option>
+              <option value="bambu">Bambu Reusable (250g)</option>
+              <option value="refill_core">Refill w/ Core (35g)</option>
+              <option value="refill">Refill / No Spool (0g)</option>
+              <option value="custom">Custom</option>
+            </select>
+          </div>
+          <div class="field">
             <label for="spoolEmptyWeight">Empty Spool (g)</label>
             <input type="number" id="spoolEmptyWeight" min="0" max="2000" step="1" placeholder="160" />
           </div>
-          <div class="field">
-            <label for="spoolGrossWeight">Weigh on Scale (g)</label>
-            <input type="number" id="spoolGrossWeight" min="0" max="12000" step="1" placeholder="Gross weight → sets remaining" />
-          </div>
+        </div>
+
+        <div class="field">
+          <label for="spoolGrossWeight">Weigh Partial Spool on Scale (g)</label>
+          <input type="number" id="spoolGrossWeight" min="0" max="12000" step="1" placeholder="Enter total scale weight → sets remaining" />
         </div>
 
         <div class="form-grid form-grid-2">
@@ -230,6 +248,17 @@
       <form id="weighForm" class="form-grid">
         <input type="hidden" id="weighSpoolId" />
         <p class="helper-text" id="weighSpoolLabel"></p>
+        <div class="field">
+          <label for="weighSpoolType">Spool Type</label>
+          <select id="weighSpoolType">
+            <option value="plastic">Plastic</option>
+            <option value="cardboard">Cardboard (150g)</option>
+            <option value="bambu">Bambu Reusable (250g)</option>
+            <option value="refill_core">Refill w/ Core (35g)</option>
+            <option value="refill">Refill / No Spool (0g)</option>
+            <option value="custom">Custom</option>
+          </select>
+        </div>
         <div class="form-grid form-grid-2">
           <div class="field">
             <label for="weighGrossInput">Scale Weight (g)</label>
@@ -291,6 +320,6 @@
 
   <div class="toast hidden" id="toast"></div>
 
-  <script src="./app.js?v=5"></script>
+  <script src="./app.js?v=6"></script>
 </body>
 </html>
