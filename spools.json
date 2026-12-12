@@ -1,20 +1,5 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-12T23:09:54.984Z",
-  "spools": [
-    {
-      "id": "sp-004",
-      "brand": "Prusament",
-      "material": "PETG",
-      "colorName": "Signal Orange",
-      "colorHex": "#e65c19",
-      "finish": "Standard",
-      "totalGrams": 1000,
-      "remainingGrams": 165,
-      "nozzleTemp": "240°C",
-      "bedTemp": "85°C",
-      "location": "Drybox 2",
-      "notes": "Running low — reorder soon"
-    }
-  ]
+  "updatedAt": "2026-12-12T23:09:58.143Z",
+  "spools": []
 }
