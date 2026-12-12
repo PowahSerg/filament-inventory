@@ -1,21 +1,7 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-12T23:09:47.138Z",
+  "updatedAt": "2026-12-12T23:09:52.285Z",
   "spools": [
-    {
-      "id": "sp-002",
-      "brand": "eSUN",
-      "material": "ABS+",
-      "colorName": "Fire Engine Red",
-      "colorHex": "#c82829",
-      "finish": "Standard",
-      "totalGrams": 1000,
-      "remainingGrams": 640,
-      "nozzleTemp": "250°C",
-      "bedTemp": "100°C",
-      "location": "Drybox 1",
-      "notes": "Accent parts"
-    },
     {
       "id": "sp-003",
       "brand": "Bambu Lab",
