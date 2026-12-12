@@ -1,0 +1,17 @@
+{
+  "name": "Purple24 Filament Inventory",
+  "short_name": "Filaments",
+  "description": "Mobile-first 3D printing filament spool inventory with read-only sharing.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6f4ef",
+  "theme_color": "#1e242b",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

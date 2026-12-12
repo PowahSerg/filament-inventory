@@ -1,0 +1,571 @@
+(() => {
+  const STORAGE_SYNC_KEY = "purple24_filament_sync_v1";
+  const STORAGE_DRAFT_KEY = "purple24_filament_draft_v1";
+  const LOW_THRESHOLD_G = 200;
+
+  const PRESET_COLORS = [
+    "#1c1f24", "#f1eee6", "#7a828c", "#c82829", "#e65c19",
+    "#eab308", "#1f7a4c", "#2563eb", "#7c3aed", "#d4b483"
+  ];
+
+  const state = {
+    spools: [],
+    updatedAt: null,
+    manageMode: false,
+    search: "",
+    materialFilter: "All",
+    statusFilter: "All",
+    sync: loadSyncConfig(),
+    fileSha: null,
+    isSaving: false
+  };
+
+  const els = {
+    subtitleText: document.getElementById("subtitleText"),
+    shareBtn: document.getElementById("shareBtn"),
+    manageBtn: document.getElementById("manageBtn"),
+    modeBanner: document.getElementById("modeBanner"),
+    syncDot: document.getElementById("syncDot"),
+    syncStatusText: document.getElementById("syncStatusText"),
+    syncSettingsBtn: document.getElementById("syncSettingsBtn"),
+    exportBtn: document.getElementById("exportBtn"),
+    statSpools: document.getElementById("statSpools"),
+    statWeight: document.getElementById("statWeight"),
+    statLow: document.getElementById("statLow"),
+    searchInput: document.getElementById("searchInput"),
+    clearSearchBtn: document.getElementById("clearSearchBtn"),
+    materialChips: document.getElementById("materialChips"),
+    statusChips: document.getElementById("statusChips"),
+    spoolList: document.getElementById("spoolList"),
+    addSpoolBtn: document.getElementById("addSpoolBtn"),
+    spoolModal: document.getElementById("spoolModal"),
+    spoolModalTitle: document.getElementById("spoolModalTitle"),
+    closeSpoolModal: document.getElementById("closeSpoolModal"),
+    cancelSpoolBtn: document.getElementById("cancelSpoolBtn"),
+    spoolForm: document.getElementById("spoolForm"),
+    spoolId: document.getElementById("spoolId"),
+    spoolBrand: document.getElementById("spoolBrand"),
+    spoolMaterial: document.getElementById("spoolMaterial"),
+    spoolColorName: document.getElementById("spoolColorName"),
+    spoolFinish: document.getElementById("spoolFinish"),
+    spoolColorPicker: document.getElementById("spoolColorPicker"),
+    spoolColorHex: document.getElementById("spoolColorHex"),
+    presetSwatches: document.getElementById("presetSwatches"),
+    spoolRemaining: document.getElementById("spoolRemaining"),
+    spoolTotal: document.getElementById("spoolTotal"),
+    spoolNozzle: document.getElementById("spoolNozzle"),
+    spoolBed: document.getElementById("spoolBed"),
+    spoolLocation: document.getElementById("spoolLocation"),
+    spoolNotes: document.getElementById("spoolNotes"),
+    syncModal: document.getElementById("syncModal"),
+    closeSyncModal: document.getElementById("closeSyncModal"),
+    syncForm: document.getElementById("syncForm"),
+    ghRepo: document.getElementById("ghRepo"),
+    ghBranch: document.getElementById("ghBranch"),
+    ghPath: document.getElementById("ghPath"),
+    ghToken: document.getElementById("ghToken"),
+    clearSyncBtn: document.getElementById("clearSyncBtn"),
+    toast: document.getElementById("toast")
+  };
+
+  function loadSyncConfig() {
+    const defaults = inferRepoDefaults();
+    try {
+      const raw = localStorage.getItem(STORAGE_SYNC_KEY);
+      if (!raw) return defaults;
+      return { ...defaults, ...JSON.parse(raw) };
+    } catch {
+      return defaults;
+    }
+  }
+
+  function inferRepoDefaults() {
+    const host = window.location.hostname || "";
+    const parts = window.location.pathname.split("/").filter(Boolean);
+    let repo = "PowahSerg/purple24";
+    if (host.endsWith(".github.io") && parts.length > 0) {
+      const owner = host.replace(".github.io", "");
+      repo = `${owner}/${parts[0]}`;
+    }
+    return { repo, branch: "main", path: "spools.json", token: "" };
+  }
+
+  function hasGitHubSync() {
+    return Boolean(state.sync.repo && state.sync.branch && state.sync.path && state.sync.token);
+  }
+
+  function encodeBase64Utf8(str) {
+    const bytes = new TextEncoder().encode(str);
+    let binary = "";
+    bytes.forEach((b) => { binary += String.fromCharCode(b); });
+    return btoa(binary);
+  }
+
+  function decodeBase64Utf8(b64) {
+    const binary = atob(b64.replace(/\s/g, ""));
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    return new TextDecoder().decode(bytes);
+  }
+
+  function escapeHtml(value) {
+    return String(value ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  let toastTimer = null;
+  function showToast(message) {
+    els.toast.textContent = message;
+    els.toast.classList.remove("hidden");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => els.toast.classList.add("hidden"), 2600);
+  }
+
+  async function loadInventory() {
+    if (hasGitHubSync()) {
+      try {
+        const data = await fetchFromGitHub();
+        state.spools = Array.isArray(data.spools) ? data.spools : [];
+        state.updatedAt = data.updatedAt || null;
+        render();
+        return;
+      } catch (err) {
+        console.warn("GitHub fetch failed, falling back to local spools.json", err);
+      }
+    }
+
+    try {
+      const res = await fetch(`./spools.json?t=${Date.now()}`, { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      const draftRaw = localStorage.getItem(STORAGE_DRAFT_KEY);
+      if (draftRaw && !hasGitHubSync()) {
+        const draft = JSON.parse(draftRaw);
+        state.spools = Array.isArray(draft.spools) ? draft.spools : [];
+        state.updatedAt = draft.updatedAt || data.updatedAt || null;
+      } else {
+        state.spools = Array.isArray(data.spools) ? data.spools : [];
+        state.updatedAt = data.updatedAt || null;
+      }
+    } catch (err) {
+      console.error("Failed to load spools.json", err);
+      showToast("Could not load spools.json");
+    }
+    render();
+  }
+
+  async function fetchFromGitHub() {
+    const { repo, branch, path, token } = state.sync;
+    const url = `https://api.github.com/repos/${repo}/contents/${path}?ref=${encodeURIComponent(branch)}&t=${Date.now()}`;
+    const res = await fetch(url, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: "application/vnd.github+json"
+      }
+    });
+    if (!res.ok) throw new Error(`GitHub API ${res.status}`);
+    const payload = await res.json();
+    state.fileSha = payload.sha;
+    return JSON.parse(decodeBase64Utf8(payload.content));
+  }
+
+  async function persistInventory(commitMessage) {
+    state.updatedAt = new Date().toISOString();
+    const doc = {
+      version: 1,
+      updatedAt: state.updatedAt,
+      spools: state.spools
+    };
+
+    if (!hasGitHubSync()) {
+      localStorage.setItem(STORAGE_DRAFT_KEY, JSON.stringify(doc));
+      render();
+      showToast("Saved locally on this device");
+      return;
+    }
+
+    if (state.isSaving) return;
+    state.isSaving = true;
+    els.syncStatusText.textContent = "Syncing to GitHub...";
+
+    try {
+      const { repo, branch, path, token } = state.sync;
+      if (!state.fileSha) {
+        await fetchFromGitHub();
+      }
+      const url = `https://api.github.com/repos/${repo}/contents/${path}`;
+      const res = await fetch(url, {
+        method: "PUT",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: "application/vnd.github+json",
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          message: commitMessage || "Update filament inventory",
+          content: encodeBase64Utf8(JSON.stringify(doc, null, 2) + "\n"),
+          sha: state.fileSha,
+          branch
+        })
+      });
+      if (!res.ok) {
+        const errBody = await res.text();
+        throw new Error(`GitHub save failed (${res.status}): ${errBody}`);
+      }
+      const saved = await res.json();
+      state.fileSha = saved.content?.sha || state.fileSha;
+      localStorage.removeItem(STORAGE_DRAFT_KEY);
+      showToast("Saved & synced to GitHub");
+    } catch (err) {
+      console.error(err);
+      showToast("Sync failed — check token/repo");
+    } finally {
+      state.isSaving = false;
+      render();
+    }
+  }
+
+  function getStatus(spool) {
+    const rem = Number(spool.remainingGrams) || 0;
+    if (rem <= 0) return "Empty";
+    if (rem < LOW_THRESHOLD_G) return "Low";
+    return "In Stock";
+  }
+
+  function getFilteredSpools() {
+    const q = state.search.trim().toLowerCase();
+    return state.spools.filter((s) => {
+      if (state.materialFilter !== "All" && s.material !== state.materialFilter) return false;
+      const st = getStatus(s);
+      if (state.statusFilter !== "All" && st !== state.statusFilter) return false;
+      if (!q) return true;
+      const hay = [
+        s.brand, s.material, s.colorName, s.finish, s.location, s.notes
+      ].join(" ").toLowerCase();
+      return hay.includes(q);
+    });
+  }
+
+  function render() {
+    // Mode UI
+    els.manageBtn.classList.toggle("btn-active", state.manageMode);
+    els.manageBtn.textContent = state.manageMode ? "Done" : "Manage";
+    els.modeBanner.classList.toggle("hidden", !state.manageMode);
+    els.modeBanner.classList.toggle("is-manage", state.manageMode);
+    els.addSpoolBtn.classList.toggle("hidden", !state.manageMode);
+
+    if (hasGitHubSync()) {
+      els.syncDot.classList.remove("local");
+      els.syncStatusText.textContent = `GitHub Sync: ${state.sync.repo}`;
+    } else {
+      els.syncDot.classList.add("local");
+      els.syncStatusText.textContent = "Local draft mode (tap Sync Setup for remote)";
+    }
+
+    const updatedLabel = state.updatedAt
+      ? `Updated ${new Date(state.updatedAt).toLocaleDateString()}`
+      : "Read-only view";
+    els.subtitleText.textContent = state.manageMode
+      ? "Purple24 • Manage mode"
+      : `Purple24 • ${updatedLabel}`;
+
+    // Summary stats
+    const totalSpools = state.spools.length;
+    const totalGrams = state.spools.reduce((sum, s) => sum + Math.max(0, Number(s.remainingGrams) || 0), 0);
+    const lowCount = state.spools.filter((s) => getStatus(s) !== "In Stock").length;
+
+    els.statSpools.textContent = String(totalSpools);
+    els.statWeight.textContent = `${(totalGrams / 1000).toFixed(2)} kg`;
+    els.statLow.textContent = String(lowCount);
+
+    // Filter chips
+    const materials = ["All", ...new Set(state.spools.map((s) => s.material).filter(Boolean))];
+    if (!materials.includes(state.materialFilter)) state.materialFilter = "All";
+    els.materialChips.innerHTML = materials.map((mat) => `
+      <button type="button" class="chip ${state.materialFilter === mat ? "active" : ""}" data-mat="${escapeHtml(mat)}">
+        ${escapeHtml(mat)}
+      </button>
+    `).join("");
+
+    const statuses = ["All", "In Stock", "Low", "Empty"];
+    els.statusChips.innerHTML = statuses.map((st) => `
+      <button type="button" class="chip ${state.statusFilter === st ? "active" : ""}" data-status="${escapeHtml(st)}">
+        ${escapeHtml(st === "Low" ? `Low (<${LOW_THRESHOLD_G}g)` : st)}
+      </button>
+    `).join("");
+
+    // Spools list
+    const filtered = getFilteredSpools();
+    if (filtered.length === 0) {
+      els.spoolList.innerHTML = `
+        <div class="empty-state" style="grid-column:1/-1;">
+          <strong>No matching spools</strong>
+          <p style="margin:6px 0 0;">Try clearing your search or filters${state.manageMode ? ", or tap + Add Spool." : "."}</p>
+        </div>
+      `;
+      return;
+    }
+
+    els.spoolList.innerHTML = filtered.map((s) => {
+      const total = Math.max(1, Number(s.totalGrams) || 1000);
+      const rem = Math.max(0, Number(s.remainingGrams) || 0);
+      const pct = Math.min(100, Math.round((rem / total) * 100));
+      const status = getStatus(s);
+      const statusClass = status === "Empty" ? "badge-empty" : status === "Low" ? "badge-warn" : "badge-ok";
+      const fillClass = status === "Empty" ? "empty" : status === "Low" ? "low" : "";
+      const tempText = [s.nozzleTemp, s.bedTemp].filter(Boolean).join(" / ");
+
+      return `
+        <article class="spool-card ${status === "Empty" ? "is-empty" : ""}" data-id="${escapeHtml(s.id)}">
+          <div class="spool-head">
+            <div class="swatch" style="background:${escapeHtml(s.colorHex || "#888888")}">
+              <span class="swatch-core"></span>
+            </div>
+            <div class="spool-title-wrap">
+              <h2 class="spool-color">${escapeHtml(s.colorName)}</h2>
+              <p class="spool-meta">${escapeHtml(s.brand)} • ${escapeHtml(s.material)}${s.finish && s.finish !== "Standard" ? ` (${escapeHtml(s.finish)})` : ""}</p>
+            </div>
+            <span class="badge ${statusClass}">${escapeHtml(status)}</span>
+          </div>
+
+          <div class="badge-row">
+            ${s.location ? `<span class="badge">${escapeHtml(s.location)}</span>` : ""}
+            ${tempText ? `<span class="badge">${escapeHtml(tempText)}</span>` : ""}
+          </div>
+
+          <div>
+            <div class="weight-row">
+              <span class="weight-mono">${rem}g / ${total}g</span>
+              <span>${pct}%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill ${fillClass}" style="width:${pct}%"></div>
+            </div>
+          </div>
+
+          ${s.notes ? `<p class="spool-notes">${escapeHtml(s.notes)}</p>` : ""}
+
+          ${state.manageMode ? `
+            <div class="manage-actions">
+              <button type="button" class="btn btn-sm" data-action="sub" data-grams="10" data-id="${escapeHtml(s.id)}">-10g</button>
+              <button type="button" class="btn btn-sm" data-action="sub" data-grams="50" data-id="${escapeHtml(s.id)}">-50g</button>
+              <button type="button" class="btn btn-sm" data-action="edit" data-id="${escapeHtml(s.id)}">Edit</button>
+              <button type="button" class="btn btn-sm btn-danger" data-action="delete" data-id="${escapeHtml(s.id)}">Delete</button>
+            </div>
+          ` : ""}
+        </article>
+      `;
+    }).join("");
+  }
+
+  function openSpoolModal(spool = null) {
+    els.spoolModalTitle.textContent = spool ? "Edit Spool" : "Add Spool";
+    els.spoolId.value = spool?.id || "";
+    els.spoolBrand.value = spool?.brand || "";
+    els.spoolMaterial.value = spool?.material || "PLA";
+    els.spoolColorName.value = spool?.colorName || "";
+    els.spoolFinish.value = spool?.finish || "Standard";
+    const hex = spool?.colorHex || "#1c1f24";
+    els.spoolColorPicker.value = hex;
+    els.spoolColorHex.value = hex;
+    els.spoolRemaining.value = spool ? spool.remainingGrams : 1000;
+    els.spoolTotal.value = spool ? spool.totalGrams : 1000;
+    els.spoolNozzle.value = spool?.nozzleTemp || "";
+    els.spoolBed.value = spool?.bedTemp || "";
+    els.spoolLocation.value = spool?.location || "";
+    els.spoolNotes.value = spool?.notes || "";
+    els.spoolModal.classList.remove("hidden");
+  }
+
+  function closeSpoolModal() {
+    els.spoolModal.classList.add("hidden");
+  }
+
+  function openSyncModal() {
+    els.ghRepo.value = state.sync.repo || "";
+    els.ghBranch.value = state.sync.branch || "main";
+    els.ghPath.value = state.sync.path || "spools.json";
+    els.ghToken.value = state.sync.token || "";
+    els.syncModal.classList.remove("hidden");
+  }
+
+  function closeSyncModal() {
+    els.syncModal.classList.add("hidden");
+  }
+
+  function initPresetSwatches() {
+    els.presetSwatches.innerHTML = PRESET_COLORS.map((hex) => `
+      <button type="button" class="preset-dot" style="background:${hex}" data-hex="${hex}" aria-label="Color ${hex}"></button>
+    `).join("");
+    els.presetSwatches.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-hex]");
+      if (!btn) return;
+      const hex = btn.dataset.hex;
+      els.spoolColorPicker.value = hex;
+      els.spoolColorHex.value = hex;
+    });
+  }
+
+  // Event listeners
+  els.manageBtn.addEventListener("click", () => {
+    state.manageMode = !state.manageMode;
+    render();
+  });
+
+  els.shareBtn.addEventListener("click", async () => {
+    const shareUrl = `${window.location.origin}${window.location.pathname}`;
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: "Purple24 Filament Inventory",
+          text: "View my current 3D printing filament spools:",
+          url: shareUrl
+        });
+        return;
+      } catch {
+        // Fallback to clipboard
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      showToast("Read-only share link copied");
+    } catch {
+      showToast(shareUrl);
+    }
+  });
+
+  els.searchInput.addEventListener("input", (e) => {
+    state.search = e.target.value;
+    els.clearSearchBtn.classList.toggle("hidden", !state.search);
+    render();
+  });
+
+  els.clearSearchBtn.addEventListener("click", () => {
+    state.search = "";
+    els.searchInput.value = "";
+    els.clearSearchBtn.classList.add("hidden");
+    render();
+  });
+
+  els.materialChips.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-mat]");
+    if (!btn) return;
+    state.materialFilter = btn.dataset.mat;
+    render();
+  });
+
+  els.statusChips.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-status]");
+    if (!btn) return;
+    state.statusFilter = btn.dataset.status;
+    render();
+  });
+
+  els.spoolList.addEventListener("click", async (e) => {
+    const btn = e.target.closest("[data-action]");
+    if (!btn) return;
+    const { action, id, grams } = btn.dataset;
+    const idx = state.spools.findIndex((s) => s.id === id);
+    if (idx === -1) return;
+
+    if (action === "sub") {
+      const delta = Number(grams) || 0;
+      state.spools[idx].remainingGrams = Math.max(0, (Number(state.spools[idx].remainingGrams) || 0) - delta);
+      await persistInventory(`Deduct ${delta}g from ${state.spools[idx].colorName}`);
+    } else if (action === "edit") {
+      openSpoolModal(state.spools[idx]);
+    } else if (action === "delete") {
+      const name = state.spools[idx].colorName;
+      if (!confirm(`Delete "${name}" from inventory?`)) return;
+      state.spools.splice(idx, 1);
+      await persistInventory(`Remove ${name} spool`);
+    }
+  });
+
+  els.addSpoolBtn.addEventListener("click", () => openSpoolModal());
+  els.closeSpoolModal.addEventListener("click", closeSpoolModal);
+  els.cancelSpoolBtn.addEventListener("click", closeSpoolModal);
+
+  els.spoolColorPicker.addEventListener("input", (e) => {
+    els.spoolColorHex.value = e.target.value;
+  });
+  els.spoolColorHex.addEventListener("input", (e) => {
+    if (/^#[0-9A-Fa-f]{6}$/.test(e.target.value)) {
+      els.spoolColorPicker.value = e.target.value;
+    }
+  });
+
+  els.spoolForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const id = els.spoolId.value || `sp-${Date.now().toString(36)}`;
+    const spool = {
+      id,
+      brand: els.spoolBrand.value.trim(),
+      material: els.spoolMaterial.value,
+      colorName: els.spoolColorName.value.trim(),
+      colorHex: els.spoolColorHex.value.trim(),
+      finish: els.spoolFinish.value,
+      totalGrams: Math.max(1, Number(els.spoolTotal.value) || 1000),
+      remainingGrams: Math.max(0, Number(els.spoolRemaining.value) || 0),
+      nozzleTemp: els.spoolNozzle.value.trim(),
+      bedTemp: els.spoolBed.value.trim(),
+      location: els.spoolLocation.value.trim(),
+      notes: els.spoolNotes.value.trim()
+    };
+
+    const existingIdx = state.spools.findIndex((s) => s.id === id);
+    if (existingIdx >= 0) {
+      state.spools[existingIdx] = spool;
+    } else {
+      state.spools.unshift(spool);
+    }
+    closeSpoolModal();
+    await persistInventory(`${existingIdx >= 0 ? "Update" : "Add"} ${spool.brand} ${spool.colorName}`);
+  });
+
+  els.syncSettingsBtn.addEventListener("click", openSyncModal);
+  els.closeSyncModal.addEventListener("click", closeSyncModal);
+
+  els.syncForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    state.sync = {
+      repo: els.ghRepo.value.trim(),
+      branch: els.ghBranch.value.trim(),
+      path: els.ghPath.value.trim(),
+      token: els.ghToken.value.trim()
+    };
+    state.fileSha = null;
+    localStorage.setItem(STORAGE_SYNC_KEY, JSON.stringify(state.sync));
+    closeSyncModal();
+    await loadInventory();
+    showToast(hasGitHubSync() ? "GitHub Sync configured" : "Saved without token (local mode)");
+  });
+
+  els.clearSyncBtn.addEventListener("click", () => {
+    state.sync = { ...inferRepoDefaults(), token: "" };
+    state.fileSha = null;
+    localStorage.setItem(STORAGE_SYNC_KEY, JSON.stringify(state.sync));
+    closeSyncModal();
+    render();
+    showToast("Switched to local draft mode");
+  });
+
+  els.exportBtn.addEventListener("click", () => {
+    const doc = { version: 1, updatedAt: new Date().toISOString(), spools: state.spools };
+    const blob = new Blob([JSON.stringify(doc, null, 2) + "\n"], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "spools.json";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  initPresetSwatches();
+  loadInventory();
+})();

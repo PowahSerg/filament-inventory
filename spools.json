@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-12T22:50:00Z",
+  "spools": [
+    {
+      "id": "sp-001",
+      "brand": "Polymaker",
+      "material": "ABS",
+      "colorName": "Galaxy Black",
+      "colorHex": "#1c1f24",
+      "finish": "Sparkle",
+      "totalGrams": 1000,
+      "remainingGrams": 820,
+      "nozzleTemp": "255°C",
+      "bedTemp": "105°C",
+      "location": "Drybox 1",
+      "notes": "Voron parts & brackets"
+    },
+    {
+      "id": "sp-002",
+      "brand": "eSUN",
+      "material": "ABS+",
+      "colorName": "Fire Engine Red",
+      "colorHex": "#c82829",
+      "finish": "Standard",
+      "totalGrams": 1000,
+      "remainingGrams": 640,
+      "nozzleTemp": "250°C",
+      "bedTemp": "100°C",
+      "location": "Drybox 1",
+      "notes": "Accent parts"
+    },
+    {
+      "id": "sp-003",
+      "brand": "Bambu Lab",
+      "material": "PLA",
+      "colorName": "Ivory White",
+      "colorHex": "#f1eee6",
+      "finish": "Matte",
+      "totalGrams": 1000,
+      "remainingGrams": 950,
+      "nozzleTemp": "215°C",
+      "bedTemp": "60°C",
+      "location": "Shelf A",
+      "notes": "Prototyping & organizers"
+    },
+    {
+      "id": "sp-004",
+      "brand": "Prusament",
+      "material": "PETG",
+      "colorName": "Signal Orange",
+      "colorHex": "#e65c19",
+      "finish": "Standard",
+      "totalGrams": 1000,
+      "remainingGrams": 165,
+      "nozzleTemp": "240°C",
+      "bedTemp": "85°C",
+      "location": "Drybox 2",
+      "notes": "Running low — reorder soon"
+    }
+  ]
+}

@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1e242b" />
+  <meta name="description" content="Mobile-first 3D printing filament spool inventory with instant read-only sharing." />
+  <title>Purple24 Filament Inventory</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-lockup">
+        <img class="brand-icon" src="./icon.svg" alt="Spool icon" />
+        <div>
+          <h1 class="brand-title">Filament Inventory</h1>
+          <p class="brand-sub" id="subtitleText">Purple24 • Read-only view</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="btn" id="shareBtn" title="Copy or share read-only link">Share</button>
+        <button type="button" class="btn" id="manageBtn">Manage</button>
+      </div>
+    </header>
+
+    <div class="mode-banner hidden" id="modeBanner">
+      <div class="mode-banner-text">
+        <span class="sync-dot" id="syncDot"></span>
+        <span id="syncStatusText">GitHub Sync connected</span>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="btn btn-sm" id="syncSettingsBtn">Sync Setup</button>
+        <button type="button" class="btn btn-sm" id="exportBtn">Export</button>
+      </div>
+    </div>
+
+    <section class="summary-strip" aria-label="Inventory summary">
+      <div class="stat-card">
+        <div class="stat-label">Spools</div>
+        <div class="stat-value" id="statSpools">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Remaining</div>
+        <div class="stat-value" id="statWeight">0 kg</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Low / Empty</div>
+        <div class="stat-value" id="statLow">0</div>
+      </div>
+    </section>
+
+    <section class="controls-bar" aria-label="Search and filter">
+      <div class="search-wrap">
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input
+          type="search"
+          id="searchInput"
+          class="search-input"
+          placeholder="Search color, brand, material..."
+          autocomplete="off"
+        />
+        <button type="button" class="search-clear hidden" id="clearSearchBtn" aria-label="Clear search">×</button>
+      </div>
+      <div class="chip-row" id="materialChips"></div>
+      <div class="chip-row" id="statusChips" style="margin-top:6px;"></div>
+    </section>
+
+    <main id="spoolList" class="spool-list" aria-live="polite"></main>
+  </div>
+
+  <button type="button" class="fab hidden" id="addSpoolBtn">+ Add Spool</button>
+
+  <!-- Add / Edit Spool Modal -->
+  <div class="modal-backdrop hidden" id="spoolModal" role="dialog" aria-modal="true" aria-labelledby="spoolModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title" id="spoolModalTitle">Add Spool</h2>
+        <button type="button" class="btn btn-ghost btn-sm" id="closeSpoolModal">Close</button>
+      </div>
+      <form id="spoolForm" class="form-grid">
+        <input type="hidden" id="spoolId" />
+        <div class="form-grid form-grid-2">
+          <div class="field">
+            <label for="spoolBrand">Brand</label>
+            <input type="text" id="spoolBrand" list="brandPresets" placeholder="Polymaker" required />
+            <datalist id="brandPresets">
+              <option value="Polymaker"></option>
+              <option value="Bambu Lab"></option>
+              <option value="eSUN"></option>
+              <option value="Prusament"></option>
+              <option value="Overture"></option>
+              <option value="Sunlu"></option>
+              <option value="Elegoo"></option>
+              <option value="Hatchbox"></option>
+            </datalist>
+          </div>
+          <div class="field">
+            <label for="spoolMaterial">Material</label>
+            <select id="spoolMaterial" required>
+              <option value="PLA">PLA</option>
+              <option value="PETG">PETG</option>
+              <option value="ABS">ABS</option>
+              <option value="ABS+">ABS+</option>
+              <option value="ASA">ASA</option>
+              <option value="TPU">TPU</option>
+              <option value="PA">PA / Nylon</option>
+              <option value="PC">PC</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid form-grid-2">
+          <div class="field">
+            <label for="spoolColorName">Color Name</label>
+            <input type="text" id="spoolColorName" placeholder="Galaxy Black" required />
+          </div>
+          <div class="field">
+            <label for="spoolFinish">Finish</label>
+            <select id="spoolFinish">
+              <option value="Standard">Standard</option>
+              <option value="Matte">Matte</option>
+              <option value="Silk">Silk</option>
+              <option value="Sparkle">Sparkle</option>
+              <option value="CF / GF">CF / GF</option>
+              <option value="Translucent">Translucent</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="spoolColorHex">Swatch Color</label>
+          <div class="color-picker-row">
+            <input type="color" id="spoolColorPicker" value="#1c1f24" />
+            <input type="text" id="spoolColorHex" value="#1c1f24" pattern="^#[0-9A-Fa-f]{6}$" required />
+          </div>
+          <div class="preset-swatches" id="presetSwatches"></div>
+        </div>
+
+        <div class="form-grid form-grid-2">
+          <div class="field">
+            <label for="spoolRemaining">Remaining (g)</label>
+            <input type="number" id="spoolRemaining" min="0" max="10000" step="1" value="1000" required />
+          </div>
+          <div class="field">
+            <label for="spoolTotal">Spool Size (g)</label>
+            <input type="number" id="spoolTotal" min="50" max="10000" step="1" value="1000" required />
+          </div>
+        </div>
+
+        <div class="form-grid form-grid-2">
+          <div class="field">
+            <label for="spoolNozzle">Nozzle Temp</label>
+            <input type="text" id="spoolNozzle" placeholder="255°C" />
+          </div>
+          <div class="field">
+            <label for="spoolBed">Bed Temp</label>
+            <input type="text" id="spoolBed" placeholder="105°C" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="spoolLocation">Storage Location</label>
+          <input type="text" id="spoolLocation" placeholder="Drybox 1, Shelf A, Printer..." />
+        </div>
+
+        <div class="field">
+          <label for="spoolNotes">Notes</label>
+          <textarea id="spoolNotes" placeholder="Optional notes (e.g. dried at 65°C, accent parts)"></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn" id="cancelSpoolBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveSpoolBtn">Save Spool</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Sync Setup Modal -->
+  <div class="modal-backdrop hidden" id="syncModal" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title" id="syncModalTitle">Android &amp; GitHub Sync</h2>
+        <button type="button" class="btn btn-ghost btn-sm" id="closeSyncModal">Close</button>
+      </div>
+      <form id="syncForm" class="form-grid">
+        <p class="helper-text">
+          Public viewers see your live inventory read-only with zero login. To save edits directly from your Android phone to GitHub, enter a fine-grained Personal Access Token (<code>Contents: Read &amp; write</code> on this repo). It is stored only in this browser.
+        </p>
+        <div class="field">
+          <label for="ghRepo">GitHub Repository (owner/repo)</label>
+          <input type="text" id="ghRepo" placeholder="PowahSerg/purple24" required />
+        </div>
+        <div class="form-grid form-grid-2">
+          <div class="field">
+            <label for="ghBranch">Branch</label>
+            <input type="text" id="ghBranch" value="main" required />
+          </div>
+          <div class="field">
+            <label for="ghPath">Data File Path</label>
+            <input type="text" id="ghPath" value="spools.json" required />
+          </div>
+        </div>
+        <div class="field">
+          <label for="ghToken">GitHub Personal Access Token</label>
+          <input type="password" id="ghToken" placeholder="github_pat_..." autocomplete="off" />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-danger" id="clearSyncBtn">Use Local Only</button>
+          <button type="submit" class="btn btn-primary">Save &amp; Sync</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
