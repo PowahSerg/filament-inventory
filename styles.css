@@ -686,13 +686,15 @@ button {
 
 .preset-brand-pills {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
 }
 
 .preset-brand-pills .chip {
-  min-height: 30px;
-  padding: 0 10px;
-  font-size: 0.76rem;
+  min-height: 38px;
+  padding: 0 14px;
+  font-size: 0.82rem;
+  touch-action: manipulation;
 }
 
 .preset-search {
