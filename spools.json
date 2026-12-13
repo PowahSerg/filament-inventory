@@ -1,7 +1,23 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-13T04:58:30.359Z",
+  "updatedAt": "2026-12-13T04:59:50.676Z",
   "spools": [
+    {
+      "id": "sp-mxldk4d0",
+      "brand": "Siddament",
+      "material": "PETG",
+      "colorName": "Black/Gold PETG",
+      "colorHex": "#eab308",
+      "finish": "Standard",
+      "totalGrams": 1000,
+      "remainingGrams": 1000,
+      "spoolType": "siddament_plastic_160",
+      "emptySpoolGrams": 160,
+      "nozzleTemp": "240°C",
+      "bedTemp": "75°C",
+      "location": "Garage shelf",
+      "notes": ""
+    },
     {
       "id": "sp-mxldi7e9",
       "brand": "Siddament",
