@@ -1,7 +1,23 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-13T04:45:06.974Z",
+  "updatedAt": "2026-12-13T04:45:52.857Z",
   "spools": [
+    {
+      "id": "sp-mxld25w9",
+      "brand": "Siddament",
+      "material": "PLA",
+      "colorName": "Burnt Titanium PLA",
+      "colorHex": "#2d3251",
+      "finish": "Sparkle",
+      "totalGrams": 1000,
+      "remainingGrams": 1000,
+      "spoolType": "siddament_plastic_160",
+      "emptySpoolGrams": 160,
+      "nozzleTemp": "210°C",
+      "bedTemp": "60°C",
+      "location": "Garage shelf",
+      "notes": ""
+    },
     {
       "id": "sp-mxld16hq",
       "brand": "Siddament",
