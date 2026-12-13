@@ -1,7 +1,23 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-13T04:43:20.147Z",
+  "updatedAt": "2026-12-13T04:43:45.084Z",
   "spools": [
+    {
+      "id": "sp-mxlczfaz",
+      "brand": "Siddament",
+      "material": "ABS",
+      "colorName": "Sparkle Black",
+      "colorHex": "#1c1f24",
+      "finish": "Sparkle",
+      "totalGrams": 1000,
+      "remainingGrams": 1000,
+      "spoolType": "siddament_cardboard",
+      "emptySpoolGrams": 125,
+      "nozzleTemp": "250°C",
+      "bedTemp": "110°C",
+      "location": "Garage shelf",
+      "notes": ""
+    },
     {
       "id": "sp-mxlcyw2b",
       "brand": "Siddament",
