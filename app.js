@@ -18,6 +18,7 @@
     search: "",
     materialFilter: "All",
     statusFilter: "All",
+    expandedGroups: new Set(),
     sync: loadSyncConfig(),
     fileSha: null,
     isSaving: false
@@ -333,7 +334,24 @@
       return;
     }
 
-    els.spoolList.innerHTML = filtered.map((s) => {
+    const groups = [];
+    const groupMap = new Map();
+    filtered.forEach((s) => {
+      const key = [
+        (s.brand || "").trim().toLowerCase(),
+        (s.material || "").trim().toLowerCase(),
+        (s.colorName || "").trim().toLowerCase(),
+        (s.finish || "Standard").trim().toLowerCase()
+      ].join("|");
+      if (!groupMap.has(key)) {
+        const g = { key, items: [] };
+        groupMap.set(key, g);
+        groups.push(g);
+      }
+      groupMap.get(key).items.push(s);
+    });
+
+    const renderSingleCard = (s, groupKey = null, groupCount = 1) => {
       const total = Math.max(1, Number(s.totalGrams) || 1000);
       const rem = Math.max(0, Number(s.remainingGrams) || 0);
       const pct = Math.min(100, Math.round((rem / total) * 100));
@@ -378,8 +396,70 @@
               <button type="button" class="btn btn-sm" data-action="sub" data-grams="10" data-id="${escapeHtml(s.id)}">-10g</button>
               <button type="button" class="btn btn-sm" data-action="sub" data-grams="50" data-id="${escapeHtml(s.id)}">-50g</button>
               <button type="button" class="btn btn-sm" data-action="weigh" data-id="${escapeHtml(s.id)}">Weigh</button>
+              <button type="button" class="btn btn-sm" data-action="dup" data-id="${escapeHtml(s.id)}">+1</button>
               <button type="button" class="btn btn-sm" data-action="edit" data-id="${escapeHtml(s.id)}">Edit</button>
               <button type="button" class="btn btn-sm btn-danger" data-action="delete" data-id="${escapeHtml(s.id)}">Delete</button>
+              ${groupCount > 1 && groupKey ? `<button type="button" class="btn btn-sm" data-action="collapse" data-group="${escapeHtml(groupKey)}">Group (×${groupCount})</button>` : ""}
+            </div>
+          ` : ""}
+        </article>
+      `;
+    };
+
+    els.spoolList.innerHTML = groups.map((g) => {
+      if (g.items.length === 1 || state.expandedGroups.has(g.key)) {
+        return g.items.map((s) => renderSingleCard(s, g.key, g.items.length)).join("");
+      }
+
+      const lead = g.items[0];
+      const count = g.items.length;
+      const totalSum = g.items.reduce((sum, s) => sum + Math.max(1, Number(s.totalGrams) || 1000), 0);
+      const remSum = g.items.reduce((sum, s) => sum + Math.max(0, Number(s.remainingGrams) || 0), 0);
+      const pct = Math.min(100, Math.round((remSum / totalSum) * 100));
+      const allEmpty = remSum <= 0;
+      const anyInStock = g.items.some((s) => getStatus(s) === "In Stock");
+      const status = allEmpty ? "Empty" : anyInStock ? "In Stock" : "Low";
+      const statusClass = status === "Empty" ? "badge-empty" : status === "Low" ? "badge-warn" : "badge-ok";
+      const fillClass = status === "Empty" ? "empty" : status === "Low" ? "low" : "";
+      const tempText = [lead.nozzleTemp, lead.bedTemp].filter(Boolean).join(" / ");
+      const locations = [...new Set(g.items.map((s) => s.location).filter(Boolean))];
+      const weightsList = g.items.map((s) => `${Math.max(0, Number(s.remainingGrams) || 0)}g`).join(", ");
+
+      return `
+        <article class="spool-card ${allEmpty ? "is-empty" : ""}" data-group="${escapeHtml(g.key)}">
+          <div class="spool-head">
+            <div class="swatch" style="background:${escapeHtml(lead.colorHex || "#888888")}">
+              <span class="swatch-core"></span>
+            </div>
+            <div class="spool-title-wrap">
+              <h2 class="spool-color">${escapeHtml(lead.colorName)} <span class="badge-count">×${count}</span></h2>
+              <p class="spool-meta">${escapeHtml(lead.brand)} • ${escapeHtml(lead.material)}${lead.finish && lead.finish !== "Standard" ? ` (${escapeHtml(lead.finish)})` : ""}</p>
+            </div>
+            <span class="badge ${statusClass}">${escapeHtml(status)}</span>
+          </div>
+
+          <div class="badge-row">
+            ${locations.map((loc) => `<span class="badge">${escapeHtml(loc)}</span>`).join("")}
+            ${tempText ? `<span class="badge">${escapeHtml(tempText)}</span>` : ""}
+            ${lead.emptySpoolGrams ? `<span class="badge">Spool ${Number(lead.emptySpoolGrams)}g</span>` : ""}
+          </div>
+
+          <div>
+            <div class="weight-row">
+              <span class="weight-mono">${remSum}g / ${totalSum}g</span>
+              <span>${pct}%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill ${fillClass}" style="width:${pct}%"></div>
+            </div>
+          </div>
+
+          <div class="group-breakdown">Spools: ${escapeHtml(weightsList)}</div>
+
+          ${state.manageMode ? `
+            <div class="manage-actions">
+              <button type="button" class="btn btn-sm" data-action="expand" data-group="${escapeHtml(g.key)}">Manage ×${count}</button>
+              <button type="button" class="btn btn-sm" data-action="dup" data-id="${escapeHtml(lead.id)}">+1 Spool</button>
             </div>
           ` : ""}
         </article>
@@ -486,7 +566,7 @@
 
   async function loadPresets() {
     try {
-      const res = await fetch("./presets.json?v=11");
+      const res = await fetch("./presets.json?v=12");
       if (!res.ok) return;
       const data = await res.json();
       state.presets = Array.isArray(data.presets) ? data.presets : [];
@@ -645,7 +725,19 @@
   els.spoolList.addEventListener("click", async (e) => {
     const btn = e.target.closest("[data-action]");
     if (!btn) return;
-    const { action, id, grams } = btn.dataset;
+    const { action, id, grams, group } = btn.dataset;
+
+    if (action === "expand" && group) {
+      state.expandedGroups.add(group);
+      render();
+      return;
+    }
+    if (action === "collapse" && group) {
+      state.expandedGroups.delete(group);
+      render();
+      return;
+    }
+
     const idx = state.spools.findIndex((s) => s.id === id);
     if (idx === -1) return;
 
@@ -655,6 +747,10 @@
       await persistInventory(`Deduct ${delta}g from ${state.spools[idx].colorName}`);
     } else if (action === "weigh") {
       openWeighModal(state.spools[idx]);
+    } else if (action === "dup") {
+      const copy = { ...state.spools[idx], id: `sp-${Date.now().toString(36)}` };
+      state.spools.splice(idx + 1, 0, copy);
+      await persistInventory(`Duplicate ${copy.brand} ${copy.colorName}`);
     } else if (action === "edit") {
       openSpoolModal(state.spools[idx]);
     } else if (action === "delete") {

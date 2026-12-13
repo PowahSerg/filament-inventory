@@ -788,3 +788,18 @@ body.modal-open {
 body.modal-open .app-shell {
   pointer-events: none;
 }
+
+.badge-count {
+  background: var(--ink);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.group-breakdown {
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+}
