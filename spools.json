@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-13T04:36:54.979Z",
+  "updatedAt": "2026-12-13T04:37:19.265Z",
   "spools": [
     {
       "id": "sp-mxlcqmv6",
@@ -11,8 +11,8 @@
       "finish": "Standard",
       "totalGrams": 1000,
       "remainingGrams": 1000,
-      "spoolType": "siddament_plastic_160",
-      "emptySpoolGrams": 160,
+      "spoolType": "siddament_cardboard",
+      "emptySpoolGrams": 125,
       "nozzleTemp": "260°C",
       "bedTemp": "105°C",
       "location": "Garage shelf",
