@@ -1,7 +1,23 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-13T04:44:52.254Z",
+  "updatedAt": "2026-12-13T04:45:06.974Z",
   "spools": [
+    {
+      "id": "sp-mxld16hq",
+      "brand": "Siddament",
+      "material": "ABS",
+      "colorName": "White ABS",
+      "colorHex": "#ffffff",
+      "finish": "Standard",
+      "totalGrams": 1000,
+      "remainingGrams": 1000,
+      "spoolType": "siddament_cardboard",
+      "emptySpoolGrams": 125,
+      "nozzleTemp": "250°C",
+      "bedTemp": "110°C",
+      "location": "",
+      "notes": ""
+    },
     {
       "id": "sp-mxld0su6",
       "brand": "Siddament",
