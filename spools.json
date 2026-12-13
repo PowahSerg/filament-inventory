@@ -1,9 +1,25 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-13T04:33:20.415Z",
+  "updatedAt": "2026-12-13T04:33:22.574Z",
   "spools": [
     {
       "id": "sp-mxlcm1b3",
+      "brand": "FusRock",
+      "material": "ABS GF",
+      "colorName": "Red",
+      "colorHex": "#c82829",
+      "finish": "CF / GF",
+      "totalGrams": 1000,
+      "remainingGrams": 1000,
+      "spoolType": "siddament_plastic_160",
+      "emptySpoolGrams": 160,
+      "nozzleTemp": "",
+      "bedTemp": "",
+      "location": "Garage shelf",
+      "notes": ""
+    },
+    {
+      "id": "sp-mxlcm2z2",
       "brand": "FusRock",
       "material": "ABS GF",
       "colorName": "Red",
