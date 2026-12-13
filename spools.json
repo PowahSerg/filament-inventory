@@ -1,7 +1,24 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-13T04:29:27.098Z",
+  "updatedAt": "2026-12-13T04:29:46.123Z",
   "spools": [
+    {
+      "id": "sp-mxlchfyj",
+      "brand": "Bambu Lab",
+      "material": "ABS",
+      "colorName": "Yellow",
+      "colorHex": "#fce900",
+      "finish": "Standard",
+      "totalGrams": 1000,
+      "remainingGrams": 1000,
+      "spoolType": "refill_core",
+      "emptySpoolGrams": 35,
+      "spoolmanId": "bambulab_abs_yellow_1000_175_n",
+      "nozzleTemp": "250°C",
+      "bedTemp": "90°C",
+      "location": "Garage shelf",
+      "notes": ""
+    },
     {
       "id": "sp-mxlch1a2",
       "brand": "Bambu Lab",
