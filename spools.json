@@ -1,7 +1,23 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-13T04:59:50.676Z",
+  "updatedAt": "2026-12-13T05:00:12.582Z",
   "spools": [
+    {
+      "id": "sp-mxldkl9i",
+      "brand": "Siddament",
+      "material": "PETG",
+      "colorName": "Translucent Green PETG",
+      "colorHex": "#16a34a",
+      "finish": "Translucent",
+      "totalGrams": 1000,
+      "remainingGrams": 1000,
+      "spoolType": "siddament_plastic_160",
+      "emptySpoolGrams": 160,
+      "nozzleTemp": "240°C",
+      "bedTemp": "75°C",
+      "location": "Garage shelf",
+      "notes": ""
+    },
     {
       "id": "sp-mxldk4d0",
       "brand": "Siddament",
