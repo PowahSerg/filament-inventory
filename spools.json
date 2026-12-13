@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-13T04:23:45.626Z",
+  "updatedAt": "2026-12-13T04:23:56.252Z",
   "spools": [
     {
       "id": "sp-mxlc9psq",
@@ -15,7 +15,7 @@
       "emptySpoolGrams": 160,
       "nozzleTemp": "220°C",
       "bedTemp": "50°C",
-      "location": "",
+      "location": "Garage shelf",
       "notes": ""
     },
     {
