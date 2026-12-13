@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-13T03:30:39.049Z",
+  "updatedAt": "2026-12-13T03:30:48.792Z",
   "spools": [
     {
       "id": "sp-mxlad5hg",
@@ -43,6 +43,8 @@
       "finish": "Standard",
       "totalGrams": 1000,
       "remainingGrams": 1000,
+      "spoolType": "siddament_plastic_160",
+      "emptySpoolGrams": 160,
       "nozzleTemp": "",
       "bedTemp": "",
       "location": "Garage shelf",
