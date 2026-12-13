@@ -1,7 +1,24 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-13T04:29:46.123Z",
+  "updatedAt": "2026-12-13T04:30:47.031Z",
   "spools": [
+    {
+      "id": "sp-mxlciqye",
+      "brand": "Bambu Lab",
+      "material": "PLA",
+      "colorName": "Purple",
+      "colorHex": "#5e43b7",
+      "finish": "Matte",
+      "totalGrams": 1000,
+      "remainingGrams": 1000,
+      "spoolType": "refill_core",
+      "emptySpoolGrams": 35,
+      "spoolmanId": "bambulab_pla_purple_1000_175_n",
+      "nozzleTemp": "220°C",
+      "bedTemp": "60°C",
+      "location": "Garage shelf",
+      "notes": ""
+    },
     {
       "id": "sp-mxlchfyj",
       "brand": "Bambu Lab",
