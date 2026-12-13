@@ -455,6 +455,7 @@
     els.presetSearch.value = "";
     renderPresets();
     els.spoolModal.classList.remove("hidden");
+    syncModalBodyState();
   }
 
   function openWeighModal(spool) {
@@ -468,10 +469,12 @@
     els.weighGrossInput.value = rem > 0 ? rem + empty : "";
     updateWeighPreview();
     els.weighModal.classList.remove("hidden");
+    syncModalBodyState();
   }
 
   function closeWeighModal() {
     els.weighModal.classList.add("hidden");
+    syncModalBodyState();
   }
 
   function updateWeighPreview() {
@@ -483,7 +486,7 @@
 
   async function loadPresets() {
     try {
-      const res = await fetch("./presets.json?v=9");
+      const res = await fetch("./presets.json?v=10");
       if (!res.ok) return;
       const data = await res.json();
       state.presets = Array.isArray(data.presets) ? data.presets : [];
@@ -544,8 +547,17 @@
     showToast(`Applied ${preset.brand} ${preset.colorName}`);
   }
 
+  function syncModalBodyState() {
+    const anyOpen =
+      !els.spoolModal.classList.contains("hidden") ||
+      !els.weighModal.classList.contains("hidden") ||
+      !els.syncModal.classList.contains("hidden");
+    document.body.classList.toggle("modal-open", anyOpen);
+  }
+
   function closeSpoolModal() {
     els.spoolModal.classList.add("hidden");
+    syncModalBodyState();
   }
 
   function openSyncModal() {
@@ -554,10 +566,12 @@
     els.ghPath.value = state.sync.path || "spools.json";
     els.ghToken.value = state.sync.token || "";
     els.syncModal.classList.remove("hidden");
+    syncModalBodyState();
   }
 
   function closeSyncModal() {
     els.syncModal.classList.add("hidden");
+    syncModalBodyState();
   }
 
   function initPresetSwatches() {

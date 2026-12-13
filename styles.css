@@ -780,3 +780,11 @@ button {
   font-size: 0.76rem;
   touch-action: manipulation;
 }
+
+body.modal-open {
+  overflow: hidden;
+}
+
+body.modal-open .app-shell {
+  pointer-events: none;
+}
