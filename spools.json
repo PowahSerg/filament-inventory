@@ -1,7 +1,23 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-13T04:52:56.585Z",
+  "updatedAt": "2026-12-13T04:53:13.638Z",
   "spools": [
+    {
+      "id": "sp-mxldbm06",
+      "brand": "Siddament",
+      "material": "PCTG",
+      "colorName": "Tool Blue PCTG",
+      "colorHex": "#1e40af",
+      "finish": "Standard",
+      "totalGrams": 1000,
+      "remainingGrams": 1000,
+      "spoolType": "siddament_plastic_200",
+      "emptySpoolGrams": 200,
+      "nozzleTemp": "270°C",
+      "bedTemp": "105°C",
+      "location": "Garage shelf",
+      "notes": ""
+    },
     {
       "id": "sp-mxldb8uh",
       "brand": "Siddament",
