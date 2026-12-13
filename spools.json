@@ -1,7 +1,23 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-13T04:57:57.966Z",
+  "updatedAt": "2026-12-13T04:58:21.297Z",
   "spools": [
+    {
+      "id": "sp-mxldi7e9",
+      "brand": "Siddament",
+      "material": "PETG",
+      "colorName": "Translucent Blood Red PETG",
+      "colorHex": "#8b0000",
+      "finish": "Translucent",
+      "totalGrams": 1000,
+      "remainingGrams": 1000,
+      "spoolType": "siddament_plastic_160",
+      "emptySpoolGrams": 160,
+      "nozzleTemp": "240°C",
+      "bedTemp": "75°C",
+      "location": "",
+      "notes": ""
+    },
     {
       "id": "sp-mxldhpe5",
       "brand": "Siddament",
