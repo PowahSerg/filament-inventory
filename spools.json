@@ -1,7 +1,23 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-13T04:23:59.340Z",
+  "updatedAt": "2026-12-13T04:25:22.677Z",
   "spools": [
+    {
+      "id": "sp-mxlcbsol",
+      "brand": "Siddament",
+      "material": "PLA",
+      "colorName": "Silk Dualcolour PLA Red/Blue",
+      "colorHex": "#1d4ed8",
+      "finish": "Silk",
+      "totalGrams": 1000,
+      "remainingGrams": 1000,
+      "spoolType": "siddament_plastic_160",
+      "emptySpoolGrams": 160,
+      "nozzleTemp": "210°C",
+      "bedTemp": "60°C",
+      "location": "Garage shelf",
+      "notes": ""
+    },
     {
       "id": "sp-mxlc9psq",
       "brand": "Siddament",
