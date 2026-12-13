@@ -1,7 +1,23 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-13T04:56:53.114Z",
+  "updatedAt": "2026-12-13T04:57:57.966Z",
   "spools": [
+    {
+      "id": "sp-mxldhpe5",
+      "brand": "Siddament",
+      "material": "PLA",
+      "colorName": "Winter Gradient PLA",
+      "colorHex": "#7a828c",
+      "finish": "Translucent",
+      "totalGrams": 1000,
+      "remainingGrams": 1000,
+      "spoolType": "siddament_plastic_160",
+      "emptySpoolGrams": 160,
+      "nozzleTemp": "210°C",
+      "bedTemp": "60°C",
+      "location": "Garage shelf",
+      "notes": ""
+    },
     {
       "id": "sp-mxldgbcp",
       "brand": "Siddament",
