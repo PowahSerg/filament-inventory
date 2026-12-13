@@ -1,7 +1,23 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-13T04:55:06.404Z",
+  "updatedAt": "2026-12-13T04:55:57.614Z",
   "spools": [
+    {
+      "id": "sp-mxldf4j2",
+      "brand": "Siddament",
+      "material": "ABS",
+      "colorName": "Black ABS cntrl-p",
+      "colorHex": "#161616",
+      "finish": "Standard",
+      "totalGrams": 1000,
+      "remainingGrams": 1000,
+      "spoolType": "siddament_plastic_200",
+      "emptySpoolGrams": 200,
+      "nozzleTemp": "250°C",
+      "bedTemp": "110°C",
+      "location": "Garage shelf",
+      "notes": ""
+    },
     {
       "id": "sp-mxlde10k",
       "brand": "Siddament",
