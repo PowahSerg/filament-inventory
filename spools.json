@@ -1,7 +1,23 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-13T04:48:15.483Z",
+  "updatedAt": "2026-12-13T04:50:40.587Z",
   "spools": [
+    {
+      "id": "sp-mxld8bwr",
+      "brand": "Siddament",
+      "material": "PETG-HF",
+      "colorName": "(blue purple tinge) Pure White PETG HF V2",
+      "colorHex": "#f5f5f5",
+      "finish": "Standard",
+      "totalGrams": 1000,
+      "remainingGrams": 1000,
+      "spoolType": "siddament_plastic_200",
+      "emptySpoolGrams": 200,
+      "nozzleTemp": "240°C",
+      "bedTemp": "75°C",
+      "location": "Garage shelf",
+      "notes": ""
+    },
     {
       "id": "sp-mxld57y3",
       "brand": "3D Fillies",
