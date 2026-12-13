@@ -1,7 +1,23 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-13T04:36:04.967Z",
+  "updatedAt": "2026-12-13T04:36:54.979Z",
   "spools": [
+    {
+      "id": "sp-mxlcqmv6",
+      "brand": "Siddament",
+      "material": "ASA",
+      "colorName": "Black V2",
+      "colorHex": "#1c1c1c",
+      "finish": "Standard",
+      "totalGrams": 1000,
+      "remainingGrams": 1000,
+      "spoolType": "siddament_plastic_160",
+      "emptySpoolGrams": 160,
+      "nozzleTemp": "260°C",
+      "bedTemp": "105°C",
+      "location": "Garage shelf",
+      "notes": ""
+    },
     {
       "id": "sp-mxlcpk9z",
       "brand": "Siddament",
