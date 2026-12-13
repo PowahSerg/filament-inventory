@@ -1,13 +1,13 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-13T04:46:43.184Z",
+  "updatedAt": "2026-12-13T04:47:22.493Z",
   "spools": [
     {
       "id": "sp-mxld38q7",
       "brand": "3D Fillies",
       "material": "ABS",
       "colorName": "Gold",
-      "colorHex": "#1c1f24",
+      "colorHex": "#d4b483",
       "finish": "Standard",
       "totalGrams": 1000,
       "remainingGrams": 1000,
