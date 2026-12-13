@@ -1,9 +1,25 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-13T04:39:11.533Z",
+  "updatedAt": "2026-12-13T04:39:17.534Z",
   "spools": [
     {
       "id": "sp-mxlctk8d",
+      "brand": "Siddament",
+      "material": "ABS",
+      "colorName": "Red ABS",
+      "colorHex": "#dc2626",
+      "finish": "Standard",
+      "totalGrams": 1000,
+      "remainingGrams": 1000,
+      "spoolType": "siddament_cardboard",
+      "emptySpoolGrams": 125,
+      "nozzleTemp": "250°C",
+      "bedTemp": "110°C",
+      "location": "Garage shelf",
+      "notes": ""
+    },
+    {
+      "id": "sp-mxlctov2",
       "brand": "Siddament",
       "material": "ABS",
       "colorName": "Red ABS",
