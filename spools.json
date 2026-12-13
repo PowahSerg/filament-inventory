@@ -1,7 +1,21 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-13T03:27:46.494Z",
+  "updatedAt": "2026-12-13T03:28:55.073Z",
   "spools": [
+    {
+      "id": "sp-mxlab6sh",
+      "brand": "Siddament",
+      "material": "TPU",
+      "colorName": "White",
+      "colorHex": "#f1eee6",
+      "finish": "Standard",
+      "totalGrams": 1000,
+      "remainingGrams": 1000,
+      "nozzleTemp": "",
+      "bedTemp": "",
+      "location": "Garage shelf",
+      "notes": ""
+    },
     {
       "id": "sp-mxla9pvi",
       "brand": "Siddament",
