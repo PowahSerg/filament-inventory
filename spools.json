@@ -1,7 +1,23 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-13T04:37:19.265Z",
+  "updatedAt": "2026-12-13T04:38:14.202Z",
   "spools": [
+    {
+      "id": "sp-mxlcsbzu",
+      "brand": "Siddament",
+      "material": "PC-CF",
+      "colorName": "Black",
+      "colorHex": "#161616",
+      "finish": "CF / GF",
+      "totalGrams": 1000,
+      "remainingGrams": 1000,
+      "spoolType": "siddament_plastic_160",
+      "emptySpoolGrams": 160,
+      "nozzleTemp": "275°C",
+      "bedTemp": "110°C",
+      "location": "Garage shelf",
+      "notes": "Cardboard box"
+    },
     {
       "id": "sp-mxlcqmv6",
       "brand": "Siddament",
