@@ -1,7 +1,23 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-13T04:42:16.179Z",
+  "updatedAt": "2026-12-13T04:43:20.147Z",
   "spools": [
+    {
+      "id": "sp-mxlcyw2b",
+      "brand": "Siddament",
+      "material": "ABS-CF",
+      "colorName": "ABS Carbon Fiber (ABS CF)",
+      "colorHex": "#1c1f24",
+      "finish": "CF / GF",
+      "totalGrams": 1000,
+      "remainingGrams": 1000,
+      "spoolType": "siddament_plastic_160",
+      "emptySpoolGrams": 160,
+      "nozzleTemp": "250°C",
+      "bedTemp": "110°C",
+      "location": "",
+      "notes": ""
+    },
     {
       "id": "sp-mxlcxipf",
       "brand": "Siddament",
