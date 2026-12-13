@@ -1,7 +1,23 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-13T04:45:52.857Z",
+  "updatedAt": "2026-12-13T04:46:43.184Z",
   "spools": [
+    {
+      "id": "sp-mxld38q7",
+      "brand": "3D Fillies",
+      "material": "ABS",
+      "colorName": "Gold",
+      "colorHex": "#1c1f24",
+      "finish": "Standard",
+      "totalGrams": 1000,
+      "remainingGrams": 1000,
+      "spoolType": "custom",
+      "emptySpoolGrams": 255,
+      "nozzleTemp": "",
+      "bedTemp": "",
+      "location": "Garage shelf",
+      "notes": ""
+    },
     {
       "id": "sp-mxld25w9",
       "brand": "Siddament",
