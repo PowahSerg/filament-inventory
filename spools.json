@@ -1,12 +1,12 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-13T04:31:56.305Z",
+  "updatedAt": "2026-12-13T04:32:09.195Z",
   "spools": [
     {
       "id": "sp-mxlck8ep",
       "brand": "FusRock",
       "material": "ABS GF",
-      "colorName": "black",
+      "colorName": "Black",
       "colorHex": "#1c1f24",
       "finish": "CF / GF",
       "totalGrams": 1000,
