@@ -1,13 +1,13 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-13T03:30:58.108Z",
+  "updatedAt": "2026-12-13T03:38:09.328Z",
   "spools": [
     {
       "id": "sp-mxlad5hg",
       "brand": "Siddament",
       "material": "TPU",
       "colorName": "Pink",
-      "colorHex": "#d73920",
+      "colorHex": "#ff80c0",
       "finish": "Standard",
       "totalGrams": 1000,
       "remainingGrams": 1000,
@@ -55,7 +55,7 @@
       "brand": "Siddament",
       "material": "TPU",
       "colorName": "Pink",
-      "colorHex": "#d73920",
+      "colorHex": "#ff80c0",
       "finish": "Standard",
       "totalGrams": 1000,
       "remainingGrams": 1000,
