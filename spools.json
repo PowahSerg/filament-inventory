@@ -1,9 +1,25 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-13T03:42:23.407Z",
+  "updatedAt": "2026-12-13T03:42:24.656Z",
   "spools": [
     {
       "id": "sp-mxlad5hg",
+      "brand": "Siddament",
+      "material": "TPU-95A",
+      "colorName": "Pink",
+      "colorHex": "#ec4899",
+      "finish": "Standard",
+      "totalGrams": 1000,
+      "remainingGrams": 1000,
+      "spoolType": "siddament_plastic_160",
+      "emptySpoolGrams": 160,
+      "nozzleTemp": "220°C",
+      "bedTemp": "50°C",
+      "location": "Garage shelf",
+      "notes": ""
+    },
+    {
+      "id": "sp-mxlasjgw",
       "brand": "Siddament",
       "material": "TPU-95A",
       "colorName": "Pink",
