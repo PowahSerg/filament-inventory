@@ -1,7 +1,23 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-13T04:55:57.614Z",
+  "updatedAt": "2026-12-13T04:56:53.114Z",
   "spools": [
+    {
+      "id": "sp-mxldgbcp",
+      "brand": "Siddament",
+      "material": "ABS PRO",
+      "colorName": "Blue ABS",
+      "colorHex": "#1d4ed8",
+      "finish": "Standard",
+      "totalGrams": 1000,
+      "remainingGrams": 1000,
+      "spoolType": "siddament_plastic_240",
+      "emptySpoolGrams": 240,
+      "nozzleTemp": "250°C",
+      "bedTemp": "110°C",
+      "location": "Garage shelf",
+      "notes": ""
+    },
     {
       "id": "sp-mxldf4j2",
       "brand": "Siddament",
