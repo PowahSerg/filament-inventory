@@ -1,7 +1,23 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-13T04:33:22.574Z",
+  "updatedAt": "2026-12-13T04:36:04.967Z",
   "spools": [
+    {
+      "id": "sp-mxlcpk9z",
+      "brand": "Siddament",
+      "material": "ASA-CF",
+      "colorName": "Original ASA Carbon Fiber (ASA CF) N3D",
+      "colorHex": "#1c1f24",
+      "finish": "CF / GF",
+      "totalGrams": 1000,
+      "remainingGrams": 1000,
+      "spoolType": "siddament_plastic_160",
+      "emptySpoolGrams": 160,
+      "nozzleTemp": "260°C",
+      "bedTemp": "105°C",
+      "location": "Garage shelf",
+      "notes": ""
+    },
     {
       "id": "sp-mxlcm1b3",
       "brand": "FusRock",
