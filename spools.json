@@ -1,7 +1,23 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-13T04:47:22.493Z",
+  "updatedAt": "2026-12-13T04:48:15.483Z",
   "spools": [
+    {
+      "id": "sp-mxld57y3",
+      "brand": "3D Fillies",
+      "material": "ABS",
+      "colorName": "Pastel Green",
+      "colorHex": "#1f7a4c",
+      "finish": "Standard",
+      "totalGrams": 1000,
+      "remainingGrams": 1000,
+      "spoolType": "custom",
+      "emptySpoolGrams": 255,
+      "nozzleTemp": "",
+      "bedTemp": "",
+      "location": "Garage shelf",
+      "notes": ""
+    },
     {
       "id": "sp-mxld38q7",
       "brand": "3D Fillies",
