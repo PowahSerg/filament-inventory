@@ -1,7 +1,23 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-13T04:53:31.997Z",
+  "updatedAt": "2026-12-13T04:54:50.816Z",
   "spools": [
+    {
+      "id": "sp-mxlddozk",
+      "brand": "Siddament",
+      "material": "ABS",
+      "colorName": "Burnt Titanium ABS",
+      "colorHex": "#2d3251",
+      "finish": "Sparkle",
+      "totalGrams": 1000,
+      "remainingGrams": 1000,
+      "spoolType": "siddament_plastic_160",
+      "emptySpoolGrams": 160,
+      "nozzleTemp": "250°C",
+      "bedTemp": "110°C",
+      "location": "Garage shelf",
+      "notes": ""
+    },
     {
       "id": "sp-mxldc065",
       "brand": "Siddament",
