@@ -483,7 +483,7 @@
 
   async function loadPresets() {
     try {
-      const res = await fetch("./presets.json?v=8");
+      const res = await fetch("./presets.json?v=9");
       if (!res.ok) return;
       const data = await res.json();
       state.presets = Array.isArray(data.presets) ? data.presets : [];
